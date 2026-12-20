@@ -1,5 +1,5 @@
 // 网络优先，2.5 秒拿不到就用缓存；只会缓存完整 200 响应
-const CACHE = 'bko-cache-v133';
+const CACHE = 'bko-cache-v134';
 const KEY = '/bko/index.html';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
