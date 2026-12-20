@@ -635,28 +635,7 @@ html.bko-touch #teamSelect{touch-action:pan-y;}
 @keyframes ioSub{0%{opacity:0;letter-spacing:16px}18%{opacity:.9;letter-spacing:8px}78%{opacity:.9}100%{opacity:0}}
 
 </style>
-<style id="bko-ann-style">
-#bko-ann{position:fixed;inset:0;background:rgba(4,5,7,.8);display:flex;align-items:center;justify-content:center;z-index:99999;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#bko-ann[hidden]{display:none}
-#bko-ann .bko-ann-box{width:min(620px,90vw);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#12141a,#0a0b0e);border:1px solid rgba(214,178,74,.55);box-shadow:0 24px 60px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,255,255,.04);padding:16px 20px 14px}
-#bko-ann .bko-ann-head{font-size:clamp(14px,2.1vw,18px);letter-spacing:.42em;color:#d6b24a;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid rgba(214,178,74,.28);padding-bottom:9px}
-#bko-ann .bko-ann-ver{font-size:11px;letter-spacing:.06em;color:#8a8f9a;font-weight:400;white-space:nowrap}
-#bko-ann .bko-ann-list{margin:12px 0 14px;padding-left:0;list-style:none;counter-reset:bkoann}
-#bko-ann .bko-ann-list li{counter-increment:bkoann;position:relative;padding:6px 0 6px 30px;color:#e2e6ee;font-size:clamp(12px,1.55vw,14px);line-height:1.55}
-#bko-ann .bko-ann-list li::before{content:counter(bkoann);position:absolute;left:0;top:6px;width:20px;height:20px;border-radius:2px;background:rgba(214,178,74,.14);border:1px solid rgba(214,178,74,.42);color:#d6b24a;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700}
-#bko-ann .bko-ann-photo{margin:8px 0 2px;border:1px solid rgba(214,178,74,.4);background:#000;display:block;width:fit-content;max-width:100%;line-height:0}
-#bko-ann .bko-ann-photo img{display:block;max-height:36vh;max-width:100%;height:auto;cursor:zoom-in}
-#bko-ann .bko-ann-foot{display:flex;justify-content:flex-end}
-#bko-ann-ok{background:#d6b24a;color:#131313;border:0;padding:9px 22px;font-weight:700;letter-spacing:.14em;cursor:pointer;border-radius:2px;font-size:13px}
-#bko-ann-ok:active{filter:brightness(.9)}
-#bko-ann-open{position:fixed;left:14px;bottom:14px;z-index:9000;background:rgba(10,11,14,.72);color:#d6b24a;border:1px solid rgba(214,178,74,.45);padding:5px 11px;font-size:12px;letter-spacing:.16em;cursor:pointer;border-radius:2px;font-family:system-ui,sans-serif}
-html.bko-ingame #bko-ann-open{display:none}
-#bko-ann-open{z-index:2147483100}
-#bko-ann-view{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
-#bko-ann-view[hidden]{display:none}
-#bko-ann-view img{max-width:94vw;max-height:94vh;height:auto;width:auto;box-shadow:0 0 40px rgba(0,0,0,.8)}
-@media (max-height:430px){#bko-ann .bko-ann-box{max-height:94vh;padding:12px 16px 10px}#bko-ann .bko-ann-list li{padding-top:4px;padding-bottom:4px}#bko-ann .bko-ann-head{font-size:13px;letter-spacing:.3em}#bko-ann .bko-ann-photo img{max-height:24vh}}
-</style>
+
 <style id="bko-skin-style">
 /* ==== BKO 枪皮系统 r79：面板样式 ==== */
 #bko-skin{position:fixed;inset:0;background:rgba(4,5,7,.82);display:flex;align-items:center;justify-content:center;z-index:2147483200;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -885,7 +864,7 @@ if(document.readyState==="complete")boot();else window.addEventListener("load",b
     <div><b>THR</b> <i id="dThr">08</i></div>
   </div>
   <div class="side r">
-    <div><b>VER</b> <i>v134</i></div>
+    <div><b>VER</b> <i>v135</i></div>
     <div><b>T+</b> <i id="dT">0.0s</i></div>
     <div><b>LINK</b> <i id="dLink">STANDBY</i></div>
   </div>
@@ -5802,7 +5781,7 @@ function shoot(){if(currentWeapon==="knife"){doKnifeSlash();return}const A=getCu
     }
   })();
 })();
-document.getElementById("btnResume").addEventListener("click",()=>lockPointer());function quitRoom(){try{hubUnregister()}catch(A){}try{NET.hostConn&&NET.hostConn.close()}catch(A){}try{NET.conns.forEach(A=>{try{A.close()}catch(B){}}),NET.conns.clear()}catch(A){}try{NET.peer&&NET.peer.destroy()}catch(A){}NET.peer=null,NET.roomCode="",NET.myId="",document.exitPointerLock&&document.exitPointerLock(),onDisconnect()}document.getElementById("btnQuitRoom").addEventListener("click",()=>quitRoom()),renderer.domElement.addEventListener("click",()=>{inGame&&document.pointerLockElement!==renderer.domElement&&!loadoutUI.classList.contains("on")&&lockPointer()}),buildMap(currentMapId,Math.floor(Math.random()*1e6)),window.__bkoStage="地图已构建",updateGameWeaponModel(),animate(),window.__bkoStage="主循环已启动",window.__bkoFixUI=function(){var A=[];try{ui.hud.classList.add("on"),A.push("hud.on")}catch(B){A.push("hud:"+B.message)}try{ui.crosshair.classList.add("on"),A.push("cross.on")}catch(B){A.push("cross:"+B.message)}try{ui.overlay.classList.add("hide"),A.push("overlay.hide")}catch(B){A.push("ov:"+B.message)}return A.join(",")},window.__bkoResize=function(){try{return renderer.setPixelRatio(window.__bkoScale||1),renderer.setSize(innerWidth,innerHeight),camera.aspect=innerWidth/innerHeight,camera.updateProjectionMatrix(),"resized "+innerWidth+"x"+innerHeight+" pr="+(window.__bkoScale||1)}catch(A){return"resize err: "+A.message}},window.addEventListener("keydown",function(A){A.code==="F6"?(A.preventDefault(),window.__bkoDiag&&window.__bkoDiag("修复界面："+window.__bkoFixUI())):A.code==="F9"?(A.preventDefault(),window.__bkoToggleKillFx&&window.__bkoToggleKillFx()):A.code==="F7"&&(A.preventDefault(),window.__bkoDiag&&window.__bkoDiag(window.__bkoResize()))},!0),window.__bkoToggleKillFx=function(){return bigKillFxOn=!bigKillFxOn,window.__bkoDiag&&window.__bkoDiag("底部击杀特效："+(bigKillFxOn?"开":"关")+"（F9 切换）"),bigKillFxOn},window.__bkoCompat=function(){try{return scene.traverse(function(A){if(A.material)for(var B=Array.isArray(A.material)?A.material:[A.material],w=0;w<B.length;w++){var g=B[w];g.map&&(g.map=null),g.normalMap&&(g.normalMap=null),g.emissiveMap&&(g.emissiveMap=null),g.roughnessMap&&(g.roughnessMap=null),g.metalnessMap&&(g.metalnessMap=null),g.needsUpdate=!0}}),!0}catch(A){return!1}},window.addEventListener("keydown",function(A){if(A.code==="F2"){A.preventDefault();var B=window.__bkoScale>=1.2?1:window.__bkoScale>=.9?.7:window.__bkoScale>=.6?.5:1.25;window.__bkoScale=B;try{renderer.setPixelRatio(B),renderer.setSize(innerWidth,innerHeight)}catch(g){}window.__bkoDiag&&window.__bkoDiag("画质缩放："+Math.round(B*100)+"%（F2 循环切换）")}else if(A.code==="F4"){A.preventDefault();var w=window.__bkoCompat();window.__bkoDiag&&window.__bkoDiag(w?"已切换兼容模式：去掉全部贴图（再按 F4 无效，需刷新恢复）":"兼容模式应用失败")}},!0),window.__bkoDebug=function(){var A={build:"v134",frames:-1,calls:-1,tris:-1,gpu:"?",ver:"?",size:[0,0]};try{A.frames=renderer.info.render.frame,A.calls=renderer.info.render.calls,A.tris=renderer.info.render.triangles;var B=renderer.getContext();A.ver=renderer.capabilities&&renderer.capabilities.isWebGL2?"webgl2":"webgl1";try{var w=B.getExtension("WEBGL_debug_renderer_info");A.gpu=w?B.getParameter(w.UNMASKED_RENDERER_WEBGL):B.getParameter(B.RENDERER)}catch(C){A.gpu=String(B.getParameter(B.RENDERER))}A.size=[renderer.domElement.width,renderer.domElement.height],A.cam=[+camera.position.x.toFixed(2),+camera.position.y.toFixed(2),+camera.position.z.toFixed(2)],A.camRot=[+camera.rotation.x.toFixed(2),+camera.rotation.y.toFixed(2),+camera.rotation.z.toFixed(2)],A.sceneKids=scene.children.length,A.inGame=typeof inGame!="undefined"?inGame:null,A.paused=typeof paused!="undefined"?paused:null,A.dead=typeof localDead!="undefined"?localDead:null,A.pos=[+player.pos.x.toFixed(2),+player.pos.y.toFixed(2),+player.pos.z.toFixed(2)],A.hp=typeof player!="undefined"?player.health:null;try{A.mode=currentGameMode,A.round=SPIKE.round,A.phase=SPIKE.phase,A.net={mode:NET.mode,room:NET.roomCode},A.buy={active:BUY.active,remain:+buyRemain().toFixed(2),dur:BUY.dur,spawn:BUY.spawn},A.rt=+SPIKE.roundTimer.toFixed(1);var g=document.getElementById("sptRound"),Q=document.getElementById("sptClock");A.hudSpike={round:g?g.textContent:null,clock:Q?Q.textContent:null,shop:loadoutUI.classList.contains("on")}}catch(C){A.buyErr=String(C&&C.message)}A.overlay=(function(){var C=document.getElementById("overlay");if(!C)return"none";var D=getComputedStyle(C);return D.display+"/op="+D.opacity})(),A.hud=(function(){var C=document.getElementById("hud");if(!C)return"none";var D=getComputedStyle(C);return D.display+"/op="+D.opacity})(),A.hit=(function(){try{var C=document.elementFromPoint(Math.floor(innerWidth/2),Math.floor(innerHeight/2));return C?(C.tagName+"#"+C.id+"."+String(C.className)).slice(0,60):"none"}catch(D){return"err"}})(),A.canvasRect=(function(){try{var C=renderer.domElement,D=C.getBoundingClientRect(),I=getComputedStyle(C);return[Math.round(D.left),Math.round(D.top),Math.round(D.width),Math.round(D.height),I.opacity,I.visibility,I.display]}catch(E){return"err"}})(),A.hudCls=(function(){var C=document.getElementById("hud");return C?C.className:"none"})(),A.ovCls=(function(){var C=document.getElementById("overlay");return C?C.className:"none"})(),A.scroll=[Math.round(scrollX),Math.round(scrollY),innerWidth,innerHeight,devicePixelRatio],A.pixel=(function(){try{renderer.render(scene,camera);var C=renderer.getContext(),D=new Uint8Array(4);return C.readPixels(Math.floor(C.drawingBufferWidth/2),Math.floor(C.drawingBufferHeight/2),1,1,C.RGBA,C.UNSIGNED_BYTE,D),[D[0],D[1],D[2],D[3]]}catch(I){return String(I.message||I)}})()}catch(C){A.err=String(C&&C.message||C)}return A},window.__bkoReady=!0;
+document.getElementById("btnResume").addEventListener("click",()=>lockPointer());function quitRoom(){try{hubUnregister()}catch(A){}try{NET.hostConn&&NET.hostConn.close()}catch(A){}try{NET.conns.forEach(A=>{try{A.close()}catch(B){}}),NET.conns.clear()}catch(A){}try{NET.peer&&NET.peer.destroy()}catch(A){}NET.peer=null,NET.roomCode="",NET.myId="",document.exitPointerLock&&document.exitPointerLock(),onDisconnect()}document.getElementById("btnQuitRoom").addEventListener("click",()=>quitRoom()),renderer.domElement.addEventListener("click",()=>{inGame&&document.pointerLockElement!==renderer.domElement&&!loadoutUI.classList.contains("on")&&lockPointer()}),buildMap(currentMapId,Math.floor(Math.random()*1e6)),window.__bkoStage="地图已构建",updateGameWeaponModel(),animate(),window.__bkoStage="主循环已启动",window.__bkoFixUI=function(){var A=[];try{ui.hud.classList.add("on"),A.push("hud.on")}catch(B){A.push("hud:"+B.message)}try{ui.crosshair.classList.add("on"),A.push("cross.on")}catch(B){A.push("cross:"+B.message)}try{ui.overlay.classList.add("hide"),A.push("overlay.hide")}catch(B){A.push("ov:"+B.message)}return A.join(",")},window.__bkoResize=function(){try{return renderer.setPixelRatio(window.__bkoScale||1),renderer.setSize(innerWidth,innerHeight),camera.aspect=innerWidth/innerHeight,camera.updateProjectionMatrix(),"resized "+innerWidth+"x"+innerHeight+" pr="+(window.__bkoScale||1)}catch(A){return"resize err: "+A.message}},window.addEventListener("keydown",function(A){A.code==="F6"?(A.preventDefault(),window.__bkoDiag&&window.__bkoDiag("修复界面："+window.__bkoFixUI())):A.code==="F9"?(A.preventDefault(),window.__bkoToggleKillFx&&window.__bkoToggleKillFx()):A.code==="F7"&&(A.preventDefault(),window.__bkoDiag&&window.__bkoDiag(window.__bkoResize()))},!0),window.__bkoToggleKillFx=function(){return bigKillFxOn=!bigKillFxOn,window.__bkoDiag&&window.__bkoDiag("底部击杀特效："+(bigKillFxOn?"开":"关")+"（F9 切换）"),bigKillFxOn},window.__bkoCompat=function(){try{return scene.traverse(function(A){if(A.material)for(var B=Array.isArray(A.material)?A.material:[A.material],w=0;w<B.length;w++){var g=B[w];g.map&&(g.map=null),g.normalMap&&(g.normalMap=null),g.emissiveMap&&(g.emissiveMap=null),g.roughnessMap&&(g.roughnessMap=null),g.metalnessMap&&(g.metalnessMap=null),g.needsUpdate=!0}}),!0}catch(A){return!1}},window.addEventListener("keydown",function(A){if(A.code==="F2"){A.preventDefault();var B=window.__bkoScale>=1.2?1:window.__bkoScale>=.9?.7:window.__bkoScale>=.6?.5:1.25;window.__bkoScale=B;try{renderer.setPixelRatio(B),renderer.setSize(innerWidth,innerHeight)}catch(g){}window.__bkoDiag&&window.__bkoDiag("画质缩放："+Math.round(B*100)+"%（F2 循环切换）")}else if(A.code==="F4"){A.preventDefault();var w=window.__bkoCompat();window.__bkoDiag&&window.__bkoDiag(w?"已切换兼容模式：去掉全部贴图（再按 F4 无效，需刷新恢复）":"兼容模式应用失败")}},!0),window.__bkoDebug=function(){var A={build:"v135",frames:-1,calls:-1,tris:-1,gpu:"?",ver:"?",size:[0,0]};try{A.frames=renderer.info.render.frame,A.calls=renderer.info.render.calls,A.tris=renderer.info.render.triangles;var B=renderer.getContext();A.ver=renderer.capabilities&&renderer.capabilities.isWebGL2?"webgl2":"webgl1";try{var w=B.getExtension("WEBGL_debug_renderer_info");A.gpu=w?B.getParameter(w.UNMASKED_RENDERER_WEBGL):B.getParameter(B.RENDERER)}catch(C){A.gpu=String(B.getParameter(B.RENDERER))}A.size=[renderer.domElement.width,renderer.domElement.height],A.cam=[+camera.position.x.toFixed(2),+camera.position.y.toFixed(2),+camera.position.z.toFixed(2)],A.camRot=[+camera.rotation.x.toFixed(2),+camera.rotation.y.toFixed(2),+camera.rotation.z.toFixed(2)],A.sceneKids=scene.children.length,A.inGame=typeof inGame!="undefined"?inGame:null,A.paused=typeof paused!="undefined"?paused:null,A.dead=typeof localDead!="undefined"?localDead:null,A.pos=[+player.pos.x.toFixed(2),+player.pos.y.toFixed(2),+player.pos.z.toFixed(2)],A.hp=typeof player!="undefined"?player.health:null;try{A.mode=currentGameMode,A.round=SPIKE.round,A.phase=SPIKE.phase,A.net={mode:NET.mode,room:NET.roomCode},A.buy={active:BUY.active,remain:+buyRemain().toFixed(2),dur:BUY.dur,spawn:BUY.spawn},A.rt=+SPIKE.roundTimer.toFixed(1);var g=document.getElementById("sptRound"),Q=document.getElementById("sptClock");A.hudSpike={round:g?g.textContent:null,clock:Q?Q.textContent:null,shop:loadoutUI.classList.contains("on")}}catch(C){A.buyErr=String(C&&C.message)}A.overlay=(function(){var C=document.getElementById("overlay");if(!C)return"none";var D=getComputedStyle(C);return D.display+"/op="+D.opacity})(),A.hud=(function(){var C=document.getElementById("hud");if(!C)return"none";var D=getComputedStyle(C);return D.display+"/op="+D.opacity})(),A.hit=(function(){try{var C=document.elementFromPoint(Math.floor(innerWidth/2),Math.floor(innerHeight/2));return C?(C.tagName+"#"+C.id+"."+String(C.className)).slice(0,60):"none"}catch(D){return"err"}})(),A.canvasRect=(function(){try{var C=renderer.domElement,D=C.getBoundingClientRect(),I=getComputedStyle(C);return[Math.round(D.left),Math.round(D.top),Math.round(D.width),Math.round(D.height),I.opacity,I.visibility,I.display]}catch(E){return"err"}})(),A.hudCls=(function(){var C=document.getElementById("hud");return C?C.className:"none"})(),A.ovCls=(function(){var C=document.getElementById("overlay");return C?C.className:"none"})(),A.scroll=[Math.round(scrollX),Math.round(scrollY),innerWidth,innerHeight,devicePixelRatio],A.pixel=(function(){try{renderer.render(scene,camera);var C=renderer.getContext(),D=new Uint8Array(4);return C.readPixels(Math.floor(C.drawingBufferWidth/2),Math.floor(C.drawingBufferHeight/2),1,1,C.RGBA,C.UNSIGNED_BYTE,D),[D[0],D[1],D[2],D[3]]}catch(I){return String(I.message||I)}})()}catch(C){A.err=String(C&&C.message||C)}return A},window.__bkoReady=!0;
 </script>
 <div id="teamSelect" class="hidden">
   <div class="ts-inner">
@@ -5841,89 +5820,8 @@ document.getElementById("btnResume").addEventListener("click",()=>lockPointer())
   <div class="io-sub" id="ioSub">TACTICAL ASSAULT · 战术突入</div>
 </div>
 <div id="introFade"></div>
-<div id="bko-ann" hidden>
-  <div class="bko-ann-box">
-    <div class="bko-ann-head">更 新 公 告<span class="bko-ann-ver">r107 · 2026.12.16</span></div>
-    <ol class="bko-ann-list">
-      
-      <li>修复了白嫖好枪，感谢老给的提醒</li>
-      <li>更新了，这几天头疼，更得少</li>
-      <li>出手游了，想玩可以找我要安装包（王鸡硕催的出的）</li>
-      <li>劳给再刷人头？!（致敬经典）</li>
-      <li>太好了，已经到 R100 版本了，这里是周年庆。</li>
-    </ol>
-    <div class="bko-ann-foot"><button id="bko-ann-ok" type="button">知 道 了</button></div>
-  </div>
-</div>
-<button id="bko-ann-open" type="button">公告</button>
-<div id="bko-ann-view" hidden><img alt="图1"></div>
-<script>
-(function () {
-  var mask = document.getElementById('bko-ann');
-  var openBtn = document.getElementById('bko-ann-open');
-  var okBtn = document.getElementById('bko-ann-ok');
-  var view = document.getElementById('bko-ann-view');
-  var thumb = document.getElementById('bko-ann-img');
-  if (!mask) return;
-  var inGame = false;
-  function inGameNow() {
-    try {
-      if (document.documentElement.classList.contains('bko-ingame')) return true;
-      var ov = document.getElementById('overlay');
-      if (ov && ov.classList.contains('hide')) return true;
-      var hud = document.getElementById('hud');
-      if (hud && hud.classList.contains('on')) return true;
-    } catch (e) { }
-    return false;
-  }
-  function bootAlive(){ return !!document.getElementById('bko-boot'); }
-  function show() {
-    if (inGameNow() || bootAlive()) return;
-    mask.hidden = false;
-  }
-  function hide() { mask.hidden = true; }
-  okBtn.addEventListener('click', hide);
-  openBtn.addEventListener('click', show);
-  if (thumb) thumb.addEventListener('click', function () {
-    var big = view.querySelector('img');
-    big.src = thumb.src;
-    view.hidden = false;
-  });
-  view.addEventListener('click', function () { view.hidden = true; });
-  try {
-    document.documentElement.appendChild(mask);
-    document.documentElement.appendChild(view);
-    document.documentElement.appendChild(openBtn);
-    mask.style.zIndex = '2147483000';
-    view.style.zIndex = '2147483200';
-    openBtn.style.zIndex = '2147483100';
-  } catch (e) { }
-  function sync() {
-    var g = inGameNow();
-    if (bootAlive()) {
-      if (!mask.hidden) mask.hidden = true;
-      if (!view.hidden) view.hidden = true;
-      if (openBtn.style.display !== 'none') openBtn.style.display = 'none';
-      return;
-    }
-    if (g) {
-      if (!mask.hidden) mask.hidden = true;
-      if (!view.hidden) view.hidden = true;
-      if (openBtn.style.display !== 'none') openBtn.style.display = 'none';
-    } else {
-      if (openBtn.style.display === 'none') openBtn.style.display = '';
-    }
-    inGame = g;
-  }
-  setInterval(sync, 400);
-  sync();
-  if (!inGame && !bootAlive()) mask.hidden = false;
-  window.__bkoAnnounce = show;
-  window.__bkoAnnState = function () {
-    return { inGame: inGame, maskHidden: mask.hidden, btnDisplay: openBtn.style.display };
-  };
-})();
-</script>
+
+
 <div id="bko-royal-kill"><b>至 尊 击 杀</b><span>ROYAL ELIMINATION</span><div class="ln"></div></div>
 <div id="bko-skin" hidden>
   <div class="bs-box">
@@ -6130,7 +6028,7 @@ console.log("%cBLACKOUT SWAT \u00a9 2026 — All Rights Reserved. 专有作品�
   }catch(e){}
 })();
 </script>
-<div id="bkoVer" style="position:fixed;right:calc(6px + env(safe-area-inset-right));bottom:calc(3px + env(safe-area-inset-bottom));z-index:45;font:600 10px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:1.2px;color:rgba(150,200,255,.6);text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none;-webkit-user-select:none;user-select:none">v134</div>
+<div id="bkoVer" style="position:fixed;right:calc(6px + env(safe-area-inset-right));bottom:calc(3px + env(safe-area-inset-bottom));z-index:45;font:600 10px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:1.2px;color:rgba(150,200,255,.6);text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none;-webkit-user-select:none;user-select:none">v135</div>
 <script>
 setTimeout(function () {
   try {
