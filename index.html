@@ -864,7 +864,7 @@ if(document.readyState==="complete")boot();else window.addEventListener("load",b
     <div><b>THR</b> <i id="dThr">08</i></div>
   </div>
   <div class="side r">
-    <div><b>VER</b> <i>v138</i></div>
+    <div><b>VER</b> <i>v140</i></div>
     <div><b>T+</b> <i id="dT">0.0s</i></div>
     <div><b>LINK</b> <i id="dLink">STANDBY</i></div>
   </div>
@@ -5780,33 +5780,46 @@ function nadeBlind(P,def){
     el.style.opacity=String(Math.max(0,1-Math.pow(k,.75)));
   },16);
 }
+var nadeSmokeTex=(function(){try{
+  var c=document.createElement("canvas");c.width=c.height=128;
+  var x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,"rgba(255,255,255,.98)");g.addColorStop(.42,"rgba(255,255,255,.62)");
+  g.addColorStop(.72,"rgba(255,255,255,.2)");g.addColorStop(1,"rgba(255,255,255,0)");
+  x.fillStyle=g;x.beginPath();x.arc(64,64,64,0,6.2832);x.fill();
+  var t=new CanvasTexture(c);t.needsUpdate=!0;return t}catch(e){return null}})();
 function nadePuffAt(P,life,color,size){
-  var m=new Mesh(nadePuff,new MeshBasicMaterial({color:color,transparent:!0,opacity:.95,depthWrite:!1}));
-  m.position.copy(P);m.scale.setScalar(size*.14);scene.add(m);
-  nadeFx.push({m:m,t:0,life:life,size:size});
+  var sp=!!nadeSmokeTex;
+  var m=sp?new Sprite(new SpriteMaterial({map:nadeSmokeTex,color:color,transparent:!0,opacity:.95,depthWrite:!1})):new Mesh(nadePuff,new MeshBasicMaterial({color:color,transparent:!0,opacity:.95,depthWrite:!1,side:2}));
+  m.position.copy(P);
+  if(sp)m.scale.set(size*.28,size*.28,1);else m.scale.setScalar(size*.14);
+  scene.add(m);
+  nadeFx.push({m:m,t:0,life:life,size:size,sp:sp});
 }
 function nadeSmokeAt(P,def){
-  for(var i=0;i<46;i++){
-    var g=new Mesh(nadePuff,new MeshBasicMaterial({color:13686492,transparent:!0,opacity:0,depthWrite:!1}));
-    var a=Math.random()*6.283,b=Math.random()*3.14,r=Math.pow(Math.random(),.62)*3.05;
+  var sp=!!nadeSmokeTex;
+  for(var i=0;i<62;i++){
+    var g=sp?new Sprite(new SpriteMaterial({map:nadeSmokeTex,color:13686492,transparent:!0,opacity:0,depthWrite:!1}))
+            :new Mesh(nadePuff,new MeshBasicMaterial({color:13686492,transparent:!0,opacity:0,depthWrite:!1,side:2}));
+    var a=Math.random()*6.283,b=Math.random()*3.14,r=Math.pow(Math.random(),.62)*2.6;
     g.position.set(P.x+Math.cos(a)*Math.sin(b)*r,P.y+.55+Math.cos(b)*r*.62,P.z+Math.sin(a)*Math.sin(b)*r);
-    var sc=1.15+Math.random()*1.75;g.scale.setScalar(sc*.4);
+    var sc=1.15+Math.random()*1.75;
+    if(sp)g.scale.set(sc*.8,sc*.8,1);else g.scale.setScalar(sc*.4);
     scene.add(g);
-    nadeSmokes.push({m:g,t:0,dur:def.dur+(Math.random()*3.5-1.75),max:sc*2.9});
+    nadeSmokes.push({m:g,t:0,dur:def.dur+(Math.random()*3.5-1.75),max:sc*3.0,sp:sp});
   }
 }
 function nadeFxUpdate(dt){
   for(var i=nadeFx.length-1;i>=0;i--){
     var f=nadeFx[i];f.t+=dt;var k=f.t/f.life;
-    f.m.scale.setScalar(f.size*(.14+k*.86));
+    var fv=f.size*(.14+k*.86);f.sp?f.m.scale.set(fv*2,fv*2,1):f.m.scale.setScalar(fv);
     f.m.material.opacity=Math.max(0,.95*(1-k*k));
     if(k>=1){scene.remove(f.m);try{f.m.material.dispose()}catch(e){}nadeFx.splice(i,1)}
   }
   for(var j=nadeSmokes.length-1;j>=0;j--){
     var s=nadeSmokes[j];s.t+=dt;var kk=s.t/s.dur;
     var op=kk<.1?kk/.1:(kk>.86?(1-kk)/.14:1);
-    s.m.material.opacity=Math.max(0,.4*op);
-    s.m.scale.setScalar(s.max*(.34+.66*Math.min(1,s.t/1.2)));
+    s.m.material.opacity=Math.max(0,.52*op);
+    var vv=s.max*(.34+.66*Math.min(1,s.t/1.2));s.sp?s.m.scale.set(vv,vv,1):s.m.scale.setScalar(vv);
     if(s.t>=s.dur){scene.remove(s.m);try{s.m.material.dispose()}catch(e){}nadeSmokes.splice(j,1)}
   }
 }
@@ -5877,7 +5890,7 @@ function shoot(){if(currentWeapon==="knife"){doKnifeSlash();return}const A=getCu
     }
   })();
 })();
-document.getElementById("btnResume").addEventListener("click",()=>lockPointer());function quitRoom(){try{hubUnregister()}catch(A){}try{NET.hostConn&&NET.hostConn.close()}catch(A){}try{NET.conns.forEach(A=>{try{A.close()}catch(B){}}),NET.conns.clear()}catch(A){}try{NET.peer&&NET.peer.destroy()}catch(A){}NET.peer=null,NET.roomCode="",NET.myId="",document.exitPointerLock&&document.exitPointerLock(),onDisconnect()}document.getElementById("btnQuitRoom").addEventListener("click",()=>quitRoom()),renderer.domElement.addEventListener("click",()=>{inGame&&document.pointerLockElement!==renderer.domElement&&!loadoutUI.classList.contains("on")&&lockPointer()}),buildMap(currentMapId,Math.floor(Math.random()*1e6)),window.__bkoStage="地图已构建",updateGameWeaponModel(),animate(),window.__bkoStage="主循环已启动",window.__bkoFixUI=function(){var A=[];try{ui.hud.classList.add("on"),A.push("hud.on")}catch(B){A.push("hud:"+B.message)}try{ui.crosshair.classList.add("on"),A.push("cross.on")}catch(B){A.push("cross:"+B.message)}try{ui.overlay.classList.add("hide"),A.push("overlay.hide")}catch(B){A.push("ov:"+B.message)}return A.join(",")},window.__bkoResize=function(){try{return renderer.setPixelRatio(window.__bkoScale||1),renderer.setSize(innerWidth,innerHeight),camera.aspect=innerWidth/innerHeight,camera.updateProjectionMatrix(),"resized "+innerWidth+"x"+innerHeight+" pr="+(window.__bkoScale||1)}catch(A){return"resize err: "+A.message}},window.addEventListener("keydown",function(A){A.code==="F6"?(A.preventDefault(),window.__bkoDiag&&window.__bkoDiag("修复界面："+window.__bkoFixUI())):A.code==="F9"?(A.preventDefault(),window.__bkoToggleKillFx&&window.__bkoToggleKillFx()):A.code==="F7"&&(A.preventDefault(),window.__bkoDiag&&window.__bkoDiag(window.__bkoResize()))},!0),window.__bkoToggleKillFx=function(){return bigKillFxOn=!bigKillFxOn,window.__bkoDiag&&window.__bkoDiag("底部击杀特效："+(bigKillFxOn?"开":"关")+"（F9 切换）"),bigKillFxOn},window.__bkoCompat=function(){try{return scene.traverse(function(A){if(A.material)for(var B=Array.isArray(A.material)?A.material:[A.material],w=0;w<B.length;w++){var g=B[w];g.map&&(g.map=null),g.normalMap&&(g.normalMap=null),g.emissiveMap&&(g.emissiveMap=null),g.roughnessMap&&(g.roughnessMap=null),g.metalnessMap&&(g.metalnessMap=null),g.needsUpdate=!0}}),!0}catch(A){return!1}},window.addEventListener("keydown",function(A){if(A.code==="F2"){A.preventDefault();var B=window.__bkoScale>=1.2?1:window.__bkoScale>=.9?.7:window.__bkoScale>=.6?.5:1.25;window.__bkoScale=B;try{renderer.setPixelRatio(B),renderer.setSize(innerWidth,innerHeight)}catch(g){}window.__bkoDiag&&window.__bkoDiag("画质缩放："+Math.round(B*100)+"%（F2 循环切换）")}else if(A.code==="F4"){A.preventDefault();var w=window.__bkoCompat();window.__bkoDiag&&window.__bkoDiag(w?"已切换兼容模式：去掉全部贴图（再按 F4 无效，需刷新恢复）":"兼容模式应用失败")}},!0),window.__bkoDebug=function(){var A={build:"v138",frames:-1,calls:-1,tris:-1,gpu:"?",ver:"?",size:[0,0]};try{A.frames=renderer.info.render.frame,A.calls=renderer.info.render.calls,A.tris=renderer.info.render.triangles;var B=renderer.getContext();A.ver=renderer.capabilities&&renderer.capabilities.isWebGL2?"webgl2":"webgl1";try{var w=B.getExtension("WEBGL_debug_renderer_info");A.gpu=w?B.getParameter(w.UNMASKED_RENDERER_WEBGL):B.getParameter(B.RENDERER)}catch(C){A.gpu=String(B.getParameter(B.RENDERER))}A.size=[renderer.domElement.width,renderer.domElement.height],A.cam=[+camera.position.x.toFixed(2),+camera.position.y.toFixed(2),+camera.position.z.toFixed(2)],A.camRot=[+camera.rotation.x.toFixed(2),+camera.rotation.y.toFixed(2),+camera.rotation.z.toFixed(2)],A.sceneKids=scene.children.length,A.inGame=typeof inGame!="undefined"?inGame:null,A.paused=typeof paused!="undefined"?paused:null,A.dead=typeof localDead!="undefined"?localDead:null,A.pos=[+player.pos.x.toFixed(2),+player.pos.y.toFixed(2),+player.pos.z.toFixed(2)],A.hp=typeof player!="undefined"?player.health:null;try{A.mode=currentGameMode,A.round=SPIKE.round,A.phase=SPIKE.phase,A.net={mode:NET.mode,room:NET.roomCode},A.buy={active:BUY.active,remain:+buyRemain().toFixed(2),dur:BUY.dur,spawn:BUY.spawn},A.rt=+SPIKE.roundTimer.toFixed(1);var g=document.getElementById("sptRound"),Q=document.getElementById("sptClock");A.hudSpike={round:g?g.textContent:null,clock:Q?Q.textContent:null,shop:loadoutUI.classList.contains("on")}}catch(C){A.buyErr=String(C&&C.message)}A.overlay=(function(){var C=document.getElementById("overlay");if(!C)return"none";var D=getComputedStyle(C);return D.display+"/op="+D.opacity})(),A.hud=(function(){var C=document.getElementById("hud");if(!C)return"none";var D=getComputedStyle(C);return D.display+"/op="+D.opacity})(),A.hit=(function(){try{var C=document.elementFromPoint(Math.floor(innerWidth/2),Math.floor(innerHeight/2));return C?(C.tagName+"#"+C.id+"."+String(C.className)).slice(0,60):"none"}catch(D){return"err"}})(),A.canvasRect=(function(){try{var C=renderer.domElement,D=C.getBoundingClientRect(),I=getComputedStyle(C);return[Math.round(D.left),Math.round(D.top),Math.round(D.width),Math.round(D.height),I.opacity,I.visibility,I.display]}catch(E){return"err"}})(),A.hudCls=(function(){var C=document.getElementById("hud");return C?C.className:"none"})(),A.ovCls=(function(){var C=document.getElementById("overlay");return C?C.className:"none"})(),A.scroll=[Math.round(scrollX),Math.round(scrollY),innerWidth,innerHeight,devicePixelRatio],A.pixel=(function(){try{renderer.render(scene,camera);var C=renderer.getContext(),D=new Uint8Array(4);return C.readPixels(Math.floor(C.drawingBufferWidth/2),Math.floor(C.drawingBufferHeight/2),1,1,C.RGBA,C.UNSIGNED_BYTE,D),[D[0],D[1],D[2],D[3]]}catch(I){return String(I.message||I)}})()}catch(C){A.err=String(C&&C.message||C)}return A},window.__bkoReady=!0;
+document.getElementById("btnResume").addEventListener("click",()=>lockPointer());function quitRoom(){try{hubUnregister()}catch(A){}try{NET.hostConn&&NET.hostConn.close()}catch(A){}try{NET.conns.forEach(A=>{try{A.close()}catch(B){}}),NET.conns.clear()}catch(A){}try{NET.peer&&NET.peer.destroy()}catch(A){}NET.peer=null,NET.roomCode="",NET.myId="",document.exitPointerLock&&document.exitPointerLock(),onDisconnect()}document.getElementById("btnQuitRoom").addEventListener("click",()=>quitRoom()),renderer.domElement.addEventListener("click",()=>{inGame&&document.pointerLockElement!==renderer.domElement&&!loadoutUI.classList.contains("on")&&lockPointer()}),buildMap(currentMapId,Math.floor(Math.random()*1e6)),window.__bkoStage="地图已构建",updateGameWeaponModel(),animate(),window.__bkoStage="主循环已启动",window.__bkoFixUI=function(){var A=[];try{ui.hud.classList.add("on"),A.push("hud.on")}catch(B){A.push("hud:"+B.message)}try{ui.crosshair.classList.add("on"),A.push("cross.on")}catch(B){A.push("cross:"+B.message)}try{ui.overlay.classList.add("hide"),A.push("overlay.hide")}catch(B){A.push("ov:"+B.message)}return A.join(",")},window.__bkoResize=function(){try{return renderer.setPixelRatio(window.__bkoScale||1),renderer.setSize(innerWidth,innerHeight),camera.aspect=innerWidth/innerHeight,camera.updateProjectionMatrix(),"resized "+innerWidth+"x"+innerHeight+" pr="+(window.__bkoScale||1)}catch(A){return"resize err: "+A.message}},window.addEventListener("keydown",function(A){A.code==="F6"?(A.preventDefault(),window.__bkoDiag&&window.__bkoDiag("修复界面："+window.__bkoFixUI())):A.code==="F9"?(A.preventDefault(),window.__bkoToggleKillFx&&window.__bkoToggleKillFx()):A.code==="F7"&&(A.preventDefault(),window.__bkoDiag&&window.__bkoDiag(window.__bkoResize()))},!0),window.__bkoToggleKillFx=function(){return bigKillFxOn=!bigKillFxOn,window.__bkoDiag&&window.__bkoDiag("底部击杀特效："+(bigKillFxOn?"开":"关")+"（F9 切换）"),bigKillFxOn},window.__bkoCompat=function(){try{return scene.traverse(function(A){if(A.material)for(var B=Array.isArray(A.material)?A.material:[A.material],w=0;w<B.length;w++){var g=B[w];g.map&&(g.map=null),g.normalMap&&(g.normalMap=null),g.emissiveMap&&(g.emissiveMap=null),g.roughnessMap&&(g.roughnessMap=null),g.metalnessMap&&(g.metalnessMap=null),g.needsUpdate=!0}}),!0}catch(A){return!1}},window.addEventListener("keydown",function(A){if(A.code==="F2"){A.preventDefault();var B=window.__bkoScale>=1.2?1:window.__bkoScale>=.9?.7:window.__bkoScale>=.6?.5:1.25;window.__bkoScale=B;try{renderer.setPixelRatio(B),renderer.setSize(innerWidth,innerHeight)}catch(g){}window.__bkoDiag&&window.__bkoDiag("画质缩放："+Math.round(B*100)+"%（F2 循环切换）")}else if(A.code==="F4"){A.preventDefault();var w=window.__bkoCompat();window.__bkoDiag&&window.__bkoDiag(w?"已切换兼容模式：去掉全部贴图（再按 F4 无效，需刷新恢复）":"兼容模式应用失败")}},!0),window.__bkoDebug=function(){var A={build:"v140",frames:-1,calls:-1,tris:-1,gpu:"?",ver:"?",size:[0,0]};try{A.frames=renderer.info.render.frame,A.calls=renderer.info.render.calls,A.tris=renderer.info.render.triangles;var B=renderer.getContext();A.ver=renderer.capabilities&&renderer.capabilities.isWebGL2?"webgl2":"webgl1";try{var w=B.getExtension("WEBGL_debug_renderer_info");A.gpu=w?B.getParameter(w.UNMASKED_RENDERER_WEBGL):B.getParameter(B.RENDERER)}catch(C){A.gpu=String(B.getParameter(B.RENDERER))}A.size=[renderer.domElement.width,renderer.domElement.height],A.cam=[+camera.position.x.toFixed(2),+camera.position.y.toFixed(2),+camera.position.z.toFixed(2)],A.camRot=[+camera.rotation.x.toFixed(2),+camera.rotation.y.toFixed(2),+camera.rotation.z.toFixed(2)],A.sceneKids=scene.children.length,A.inGame=typeof inGame!="undefined"?inGame:null,A.paused=typeof paused!="undefined"?paused:null,A.dead=typeof localDead!="undefined"?localDead:null,A.pos=[+player.pos.x.toFixed(2),+player.pos.y.toFixed(2),+player.pos.z.toFixed(2)],A.hp=typeof player!="undefined"?player.health:null;try{A.mode=currentGameMode,A.round=SPIKE.round,A.phase=SPIKE.phase,A.net={mode:NET.mode,room:NET.roomCode},A.buy={active:BUY.active,remain:+buyRemain().toFixed(2),dur:BUY.dur,spawn:BUY.spawn},A.rt=+SPIKE.roundTimer.toFixed(1);var g=document.getElementById("sptRound"),Q=document.getElementById("sptClock");A.hudSpike={round:g?g.textContent:null,clock:Q?Q.textContent:null,shop:loadoutUI.classList.contains("on")}}catch(C){A.buyErr=String(C&&C.message)}A.overlay=(function(){var C=document.getElementById("overlay");if(!C)return"none";var D=getComputedStyle(C);return D.display+"/op="+D.opacity})(),A.hud=(function(){var C=document.getElementById("hud");if(!C)return"none";var D=getComputedStyle(C);return D.display+"/op="+D.opacity})(),A.hit=(function(){try{var C=document.elementFromPoint(Math.floor(innerWidth/2),Math.floor(innerHeight/2));return C?(C.tagName+"#"+C.id+"."+String(C.className)).slice(0,60):"none"}catch(D){return"err"}})(),A.canvasRect=(function(){try{var C=renderer.domElement,D=C.getBoundingClientRect(),I=getComputedStyle(C);return[Math.round(D.left),Math.round(D.top),Math.round(D.width),Math.round(D.height),I.opacity,I.visibility,I.display]}catch(E){return"err"}})(),A.hudCls=(function(){var C=document.getElementById("hud");return C?C.className:"none"})(),A.ovCls=(function(){var C=document.getElementById("overlay");return C?C.className:"none"})(),A.scroll=[Math.round(scrollX),Math.round(scrollY),innerWidth,innerHeight,devicePixelRatio],A.pixel=(function(){try{renderer.render(scene,camera);var C=renderer.getContext(),D=new Uint8Array(4);return C.readPixels(Math.floor(C.drawingBufferWidth/2),Math.floor(C.drawingBufferHeight/2),1,1,C.RGBA,C.UNSIGNED_BYTE,D),[D[0],D[1],D[2],D[3]]}catch(I){return String(I.message||I)}})()}catch(C){A.err=String(C&&C.message||C)}return A},window.__bkoReady=!0;
 </script>
 <div id="teamSelect" class="hidden">
   <div class="ts-inner">
@@ -6124,7 +6137,7 @@ console.log("%cBLACKOUT SWAT \u00a9 2026 — All Rights Reserved. 专有作品�
   }catch(e){}
 })();
 </script>
-<div id="bkoVer" style="position:fixed;right:calc(6px + env(safe-area-inset-right));bottom:calc(3px + env(safe-area-inset-bottom));z-index:45;font:600 10px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:1.2px;color:rgba(150,200,255,.6);text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none;-webkit-user-select:none;user-select:none">v138</div>
+<div id="bkoVer" style="position:fixed;right:calc(6px + env(safe-area-inset-right));bottom:calc(3px + env(safe-area-inset-bottom));z-index:45;font:600 10px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:1.2px;color:rgba(150,200,255,.6);text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none;-webkit-user-select:none;user-select:none">v140</div>
 <script>
 setTimeout(function () {
   try {
