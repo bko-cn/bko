@@ -5621,6 +5621,7 @@ function nadeRemote(A){
 function nadeUpdate(dt){
   if(nadeCd>0)nadeCd-=dt;
   try{var lr=bkoArmsRig&&bkoArmsRig.userData&&bkoArmsRig.userData.L;if(lr)lr.visible=(currentWeapon!=="knife")}catch(e){}
+  if(nadeCharge.on&&(paused||localDead||!inGame)){nadeCharge.on=!1;nadeCharge.t=0;nadeTrajHide();nadePowerShow(0)}
   if(nadeCharge.on){
     nadeCharge.t=Math.min(1.2,nadeCharge.t+dt);
     var ca=nadeAimVec(nadeCharge.t/1.2);
