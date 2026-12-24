@@ -158,28 +158,27 @@ details.trouble[open] summary:before{content:"▾"}
 
     <div class="winbox">
       <div class="wintitle">
-        <b>Windows 免安装版</b>
-        <span>exe · 107 MB · Win10/11 64 位</span>
+        <b>Windows 极速版</b>
+        <span>exe · 8.6 MB · Win10/11 64 位</span>
       </div>
-      <a class="btn win" id="winDl" href="https://github.com/bko-cn/bko/releases/download/v145-win/BLACKOUT-SWAT-v145.exe">
+      <a class="btn win" id="winDl" href="../win/BLACKOUT-SWAT-Light.exe" download="BLACKOUT-SWAT.exe">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
-        <span id="winDlText">高速下载 · 106.8 MB · 走本站 CDN</span>
+        <span id="winDlText">下载 Windows 极速版 · 8.6 MB</span>
       </a>
-      <div class="bar" id="winBar"><i></i></div>
-      <div class="hint" style="margin-top:10px" id="winFallback">
-        本站下载不通？<a href="https://github.com/bko-cn/bko/releases/download/v145-win/BLACKOUT-SWAT-v145.exe" style="color:#8fc0ea;text-decoration:underline">走 GitHub 直链</a>（国内可能要好几分钟）
-      </div>
       <div class="hint" style="margin-top:10px">
-        双击就玩，<em>不用装浏览器</em>；首次启动要 <em>10-30 秒</em>释放文件，请不要连点
+        用系统自带 <em>Edge</em> 内核跑，<em>下载 2-3 秒、启动 1 秒</em>，不用装任何环境
+      </div>
+      <div class="hint" style="margin-top:4px">
+        要完全封死源码（F12 都打不开）？<a href="https://github.com/bko-cn/bko/releases/download/v145-win/BLACKOUT-SWAT-v145.exe" style="color:#8fc0ea;text-decoration:underline">完整封装版 107 MB</a>（下载慢几分钟）
       </div>
       <div class="winneed">
-        <b>需要：</b>Windows 10 / 11 64 位 · 磁盘留 250 MB · 无需联网装环境<br>
-        <b>位置：</b>首次启动会解压到 C:\Users\你的用户名\AppData\Local\BlackoutSWAT<br>
-        <b>卸载：</b>删掉下载的 exe 和上面那个文件夹即可，不留注册表垃圾
+        <b>需要：</b>Windows 10 / 11 64 位（系统自带 Edge）· 磁盘留 60 MB<br>
+        <b>位置：</b>首次运行会在 C:\Users\你的用户名\AppData\Local\BlackoutSWAT 建一个浏览器配置目录<br>
+        <b>卸载：</b>删掉下载的 exe 和上面那个目录即可，不留注册表垃圾
       </div>
 
       <details class="trouble">
-        <summary>被 Windows 拦住了？点这里看怎么解决（常见 4 种）</summary>
+        <summary>被 Windows 拦住了？点这里看怎么解决（常见 5 种）</summary>
         <div class="tbody">
           <div style="color:#8fa6bd;margin-bottom:8px">
             这个 exe <em>没有购买数字签名证书</em>（每年要一两千元，个人小圈子用不起），
@@ -215,7 +214,6 @@ details.trouble[open] summary:before{content:"▾"}
             <li>在「常规」页最下面找 <em>解除锁定</em>，勾选它</li>
             <li>点 <em>确定</em>，再双击</li>
           </ol>
-          <div style="color:#68798c">（Win11 有时把这一项收在「安全：此文件来自其他计算机」那一行旁边）</div>
 
           <h4>④ 360 / 火绒 / 电脑管家 报毒并删了文件</h4>
           <ol>
@@ -223,7 +221,11 @@ details.trouble[open] summary:before{content:"▾"}
             <li>把这个 exe 加入 <em>信任区 / 白名单</em></li>
             <li>火绒：防护中心 → 信任区 → 添加文件</li>
           </ol>
-          <div class="warn">被误杀是因为 exe 内部带了一个自解压启动器，不是真的病毒；游戏本体在 exe 里是加密存储的。</div>
+          <div class="warn">被误杀是因为它会在本机起一个只给自己用的本地服务，不是病毒；游戏内容是加密存放的。</div>
+
+          <h4>⑤ 提示「没有找到 Microsoft Edge」</h4>
+          <div>极速版靠系统 Edge 内核运行。Win10/11 默认自带，如果被卸载过，
+          到微软官网装回 Edge，或者直接下载上面的 <em>完整封装版</em>（自带内核，不依赖 Edge）。</div>
 
           <h4>还是进不去？</h4>
           <div>改用上面的 <em>单文件 HTML 版</em>：8.7 MB，用 Edge 或 Chrome 打开就能玩，
@@ -272,116 +274,6 @@ details.trouble[open] summary:before{content:"▾"}
     document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 8000);
   }
-
-  // ---- Windows 版：本站 CDN 分片下载（6 片，同源，不走 GitHub 直链） ----
-  var WIN_NAME = 'BLACKOUT-SWAT-v145.exe';
-  var WIN_RELEASE = 'https://github.com/bko-cn/bko/releases/download/v145-win/BLACKOUT-SWAT-v145.exe';
-  var WIN_PARTS = 6;
-  var WIN_TOTAL = 111943168;
-  var wBtn = document.getElementById('winDl');
-  var wTxt = document.getElementById('winDlText');
-  var wBar = document.getElementById('winBar');
-  var wFill = wBar ? wBar.querySelector('i') : null;
-  var wBusy = false, wGot = 0;
-
-  function wSet(pct, msg){
-    if (wFill) wFill.style.width = pct + '%';
-    if (wTxt) wTxt.textContent = msg;
-  }
-
-  function fetchPart(i, attempt){
-    var url = '../win/part' + i + '.bin' + (attempt ? '?r=' + attempt + '-' + Date.now() : '');
-    return fetch(url, { cache: attempt ? 'reload' : 'default' }).then(function(r){
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      if (!r.body || !r.body.getReader) return r.arrayBuffer();
-      var reader = r.body.getReader(), chunks = [];
-      return (function pump(){
-        return reader.read().then(function(x){
-          if (x.done){
-            var len = 0;
-            chunks.forEach(function(c){ len += c.length; });
-            var out = new Uint8Array(len), off = 0;
-            chunks.forEach(function(c){ out.set(c, off); off += c.length; });
-            return out.buffer;
-          }
-          chunks.push(x.value);
-          wGot += x.value.length;
-          var pct = Math.min(99, wGot / WIN_TOTAL * 100);
-          wSet(pct, '下载中 ' + (wGot / 1048576).toFixed(1) + ' / 106.8 MB');
-          return pump();
-        });
-      })();
-    });
-  }
-
-  function fetchPartRetry(i, n){
-    n = n || 0;
-    return fetchPart(i, n).catch(function(e){
-      if (n >= 2) throw e;
-      wSet(Math.min(99, wGot / WIN_TOTAL * 100), '第 ' + (i + 1) + ' 段重试中…');
-      return new Promise(function(res){ setTimeout(res, 700 + n * 600); })
-        .then(function(){ return fetchPartRetry(i, n + 1); });
-    });
-  }
-
-  function winReset(){
-    wBusy = false;
-    if (wBtn) wBtn.disabled = false;
-    if (wBar) wBar.classList.remove('on');
-    if (wFill) wFill.style.width = '0';
-    if (wTxt) wTxt.textContent = '高速下载 · 106.8 MB · 走本站 CDN';
-  }
-
-  function winDownload(){
-    if (wBusy) return;
-    wBusy = true;
-    wGot = 0;
-    if (wBtn) wBtn.disabled = true;
-    if (wBar) wBar.classList.add('on');
-    wSet(0, '准备中…');
-
-    var CONC = 4;                 // 并行 4 路，实测比顺序快一倍
-    var bufs = new Array(WIN_PARTS);
-    var nextIdx = 0, running = 0, doneCount = 0, failed = false;
-
-    function finish(){
-      if (failed) return;
-      var parts = [];
-      for (var k = 0; k < WIN_PARTS; k++) parts.push(bufs[k]);
-      saveAs(new Blob(parts, { type: 'application/octet-stream' }), WIN_NAME);
-      wSet(100, '已开始保存，看下载栏');
-      if (wFill) wFill.style.width = '100%';
-      setTimeout(winReset, 5000);
-    }
-
-    function fail(){
-      if (failed) return;
-      failed = true;
-      wSet(0, '本站线路失败，正在转 GitHub 直链…');
-      setTimeout(function(){ location.href = WIN_RELEASE; winReset(); }, 1500);
-    }
-
-    function launch(){
-      while (running < CONC && nextIdx < WIN_PARTS && !failed){
-        (function(idx){
-          running++;
-          fetchPartRetry(idx).then(function(buf){
-            if (failed) return;
-            bufs[idx] = buf;
-            running--; doneCount++;
-            if (doneCount >= WIN_PARTS) finish(); else launch();
-          }).catch(fail);
-        })(nextIdx++);
-      }
-    }
-
-    launch();
-  }
-
-  if (wBtn) wBtn.addEventListener('click', function(e){
-    e.preventDefault();
-    winDownload();
-  });
 
   // 快线：jsDelivr 镜像（仓库里存了一份 .txt 副本，jsDelivr 只拦 .html），拿字节流存成 .html
   var TOTAL = 9207370;
