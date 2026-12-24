@@ -79,6 +79,35 @@ body:before{
 .bar.on{display:block}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4f9fe0,#a9d8ff);transition:width .2s}
 @media(max-width:420px){.card{padding:30px 20px 24px}.meta{font-size:11px}}
+
+.winbox{margin-top:26px;border-top:1px solid rgba(120,150,180,.13);padding-top:22px}
+.wintitle{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+.wintitle b{font-size:15px;letter-spacing:.06em;color:#cfe2f4;font-weight:700}
+.wintitle span{font-size:11px;color:#68798c;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn.win{background:linear-gradient(180deg,#ffd79a,#e8a34a);color:#1a1004;box-shadow:0 10px 28px rgba(232,163,74,.28),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.win:hover{box-shadow:0 14px 34px rgba(232,163,74,.4)}
+details.trouble{margin-top:14px;border:1px solid rgba(120,160,200,.2);border-radius:4px;background:rgba(255,255,255,.025)}
+details.trouble summary{cursor:pointer;padding:12px 14px;font-size:12.5px;color:#a8c4dd;list-style:none;user-select:none;letter-spacing:.02em}
+details.trouble summary::-webkit-details-marker{display:none}
+details.trouble summary:before{content:"▸";display:inline-block;width:14px;color:#8fc0ea}
+details.trouble[open] summary:before{content:"▾"}
+.tbody{padding:2px 14px 16px;font-size:12px;line-height:1.9;color:#7d90a5}
+.tbody h4{font-size:12.5px;color:#c2d6e8;margin:14px 0 6px;font-weight:600}
+.tbody h4:first-child{margin-top:6px}
+.tbody ol{margin:0 0 0 16px;padding:0}
+.tbody li{margin-bottom:5px}
+.tbody em{color:#8fc0ea;font-style:normal}
+.tbody .warn{color:#e8b45a}
+.mock{border:1px solid rgba(120,160,200,.25);border-radius:6px;margin:10px 0 14px;overflow:hidden;background:#1b2733}
+.mockbar{background:#2b3a4a;color:#dbe7f2;font-size:11.5px;padding:8px 12px;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.mockbar:before{content:"⚠";color:#ffcf6b}
+.mockbody{padding:14px 12px;font-size:11.5px;line-height:1.75;color:#a9bccd}
+.mockhl{color:#ffd98a;border:1px dashed rgba(255,207,107,.6);border-radius:3px;padding:0 5px;margin:0 2px;display:inline-block}
+.mockrow{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.mockbtn{font-size:11px;padding:5px 14px;border-radius:3px;background:rgba(255,255,255,.1);color:#c6d6e4;border:1px solid rgba(255,255,255,.14)}
+.mockbtn.run{background:rgba(255,207,107,.16);border-color:rgba(255,207,107,.65);color:#ffd98a;font-weight:600}
+.winneed{margin-top:10px;font-size:11.5px;line-height:1.8;color:#5f7183}
+.winneed b{color:#8fa6bd;font-weight:600}
 </style>
 </head>
 <body>
@@ -111,6 +140,79 @@ body:before{
 
     <a class="btn2" id="play" href="../index.html">在浏览器里直接玩</a>
 
+    <div class="winbox">
+      <div class="wintitle">
+        <b>Windows 免安装版</b>
+        <span>exe · 107 MB · Win10/11 64 位</span>
+      </div>
+      <a class="btn win" id="winDl" href="https://github.com/bko-cn/bko/releases/download/v145-win/BLACKOUT-SWAT-v145.exe">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+        <span>下载 Windows 版 exe</span>
+      </a>
+      <div class="hint" style="margin-top:10px">
+        双击就玩，<em>不用装浏览器</em>；首次启动要 <em>10-30 秒</em>释放文件，请不要连点
+      </div>
+      <div class="winneed">
+        <b>需要：</b>Windows 10 / 11 64 位 · 磁盘留 250 MB · 无需联网装环境<br>
+        <b>位置：</b>首次启动会解压到 C:\Users\你的用户名\AppData\Local\BlackoutSWAT<br>
+        <b>卸载：</b>删掉下载的 exe 和上面那个文件夹即可，不留注册表垃圾
+      </div>
+
+      <details class="trouble">
+        <summary>被 Windows 拦住了？点这里看怎么解决（常见 4 种）</summary>
+        <div class="tbody">
+          <div style="color:#8fa6bd;margin-bottom:8px">
+            这个 exe <em>没有购买数字签名证书</em>（每年要一两千元，个人小圈子用不起），
+            所以 Windows 会把它当成“来路不明的程序”。这是<em>正常现象</em>，不是文件坏了。
+          </div>
+
+          <h4>① 蓝色窗口「Windows 已保护你的电脑」</h4>
+          <div>这是 SmartScreen 拦截，最快的解法：</div>
+          <ol>
+            <li>点窗口里的 <em>更多信息</em>（有的版本是一行蓝色小字）</li>
+            <li>下方会冒出 <em>仍要运行</em> 按钮，点它</li>
+            <li>游戏就启动了，以后不再询问</li>
+          </ol>
+          <div class="mock">
+            <div class="mockbar">Windows 已保护你的电脑</div>
+            <div class="mockbody">
+              Microsoft Defender SmartScreen 阻止了无法识别的应用启动。运行此应用可能会导致你的电脑存在风险。
+              <div style="margin-top:10px"><span class="mockhl">更多信息</span> ← 先点这里</div>
+              <div class="mockrow">
+                <span class="mockbtn">不运行</span>
+                <span class="mockbtn run">仍要运行</span>
+              </div>
+            </div>
+          </div>
+
+          <h4>② 弹窗问「你要允许此应用对你的设备进行更改吗」</h4>
+          <div>这是系统的 UAC 权限确认，属于正常流程，点 <em>是</em> 即可。
+          如果“发布者”一栏写着 <em>未知发布者</em>，原因和上面一样：没买证书。</div>
+
+          <h4>③ 下载完提示「此文件可能不安全」/ 双击没反应</h4>
+          <ol>
+            <li>右键点这个 exe → <em>属性</em></li>
+            <li>在「常规」页最下面找 <em>解除锁定</em>，勾选它</li>
+            <li>点 <em>确定</em>，再双击</li>
+          </ol>
+          <div style="color:#68798c">（Win11 有时把这一项收在「安全：此文件来自其他计算机」那一行旁边）</div>
+
+          <h4>④ 360 / 火绒 / 电脑管家 报毒并删了文件</h4>
+          <ol>
+            <li>先在杀软的 <em>隔离区 / 恢复区</em> 把文件恢复</li>
+            <li>把这个 exe 加入 <em>信任区 / 白名单</em></li>
+            <li>火绒：防护中心 → 信任区 → 添加文件</li>
+          </ol>
+          <div class="warn">被误杀是因为 exe 内部带了一个自解压启动器，不是真的病毒；游戏本体在 exe 里是加密存储的。</div>
+
+          <h4>还是进不去？</h4>
+          <div>改用上面的 <em>单文件 HTML 版</em>：8.7 MB，用 Edge 或 Chrome 打开就能玩，
+          完全不触发任何系统拦截。</div>
+        </div>
+      </details>
+    </div>
+
+
     <div class="hint">
       下载得到一个 <em>.html</em> 文件，双击就能玩，<em>不需要联网</em>
     </div>
@@ -127,7 +229,7 @@ body:before{
     <div class="foot">BLACKOUT / DUST II</div>
     <div style="margin-top:10px;text-align:center;font-size:10px;line-height:1.8;color:#3c4c5d;">
       © 2026 BLACKOUT SWAT · 保留所有权利 · 未经授权禁止转载、二创、商用及 AI 训练<br>
-      <a ../terms.html style="color:#5d7288;text-decoration:underline;">使用条款</a>
+      <a href="../terms.html" style="color:#5d7288;text-decoration:underline;">使用条款</a>
     </div>
   </div>
 </div>
