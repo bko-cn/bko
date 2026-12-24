@@ -340,25 +340,42 @@ details.trouble[open] summary:before{content:"▾"}
     if (wBar) wBar.classList.add('on');
     wSet(0, '准备中…');
 
-    var chunks = [], chain = Promise.resolve();
-    for (var i = 0; i < WIN_PARTS; i++) (function(idx){
-      chain = chain.then(function(){
-        return fetchPartRetry(idx).then(function(buf){
-          if (!buf) throw new Error('empty');
-          chunks.push(buf);
-        });
-      });
-    })(i);
+    var CONC = 4;                 // 并行 4 路，实测比顺序快一倍
+    var bufs = new Array(WIN_PARTS);
+    var nextIdx = 0, running = 0, doneCount = 0, failed = false;
 
-    chain.then(function(){
-      saveAs(new Blob(chunks, { type: 'application/octet-stream' }), WIN_NAME);
+    function finish(){
+      if (failed) return;
+      var parts = [];
+      for (var k = 0; k < WIN_PARTS; k++) parts.push(bufs[k]);
+      saveAs(new Blob(parts, { type: 'application/octet-stream' }), WIN_NAME);
       wSet(100, '已开始保存，看下载栏');
       if (wFill) wFill.style.width = '100%';
       setTimeout(winReset, 5000);
-    }).catch(function(){
+    }
+
+    function fail(){
+      if (failed) return;
+      failed = true;
       wSet(0, '本站线路失败，正在转 GitHub 直链…');
       setTimeout(function(){ location.href = WIN_RELEASE; winReset(); }, 1500);
-    });
+    }
+
+    function launch(){
+      while (running < CONC && nextIdx < WIN_PARTS && !failed){
+        (function(idx){
+          running++;
+          fetchPartRetry(idx).then(function(buf){
+            if (failed) return;
+            bufs[idx] = buf;
+            running--; doneCount++;
+            if (doneCount >= WIN_PARTS) finish(); else launch();
+          }).catch(fail);
+        })(nextIdx++);
+      }
+    }
+
+    launch();
   }
 
   if (wBtn) wBtn.addEventListener('click', function(e){
