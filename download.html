@@ -175,7 +175,7 @@ details.trouble[open] summary:before{content:"▾"}
       </div>
 
       <details class="trouble">
-        <summary>被 Windows 拦住了？点这里看怎么解决（常见 5 种）</summary>
+        <summary>被 Windows 拦住了？点这里看怎么解决（常见 6 种）</summary>
         <div class="tbody">
           <div style="color:#8fa6bd;margin-bottom:8px">
             这个 exe <em>没有购买数字签名证书</em>（每年要一两千元，个人小圈子用不起），
@@ -205,14 +205,26 @@ details.trouble[open] summary:before{content:"▾"}
           <div>这是系统的 UAC 权限确认，属于正常流程，点 <em>是</em> 即可。
           如果“发布者”一栏写着 <em>未知发布者</em>，原因和上面一样：没买证书。</div>
 
-          <h4>③ 下载完提示「此文件可能不安全」/ 双击没反应</h4>
+          <h4>③ 浏览器说「很少有人下载此文件，请确保你信任它」</h4>
+          <div>这是 Edge / Chrome 的<b>下载声誉</b>提示：文件没签名、下载人数少，所以被标黄。
+          它<b>不是查毒结果</b>，跟文件有没有病毒没关系。三步就能过：</div>
+          <ol>
+            <li>在浏览器下载条上，点文件名右边的 <em>···</em>（或「更多操作」）</li>
+            <li>点 <em>保留</em></li>
+            <li>如果又弹一次「是否仍要保留」，再点 <em>仍然保留</em></li>
+          </ol>
+          <div>过完之后文件已经在电脑里了，去「下载」文件夹双击就能玩。</div>
+          <div class="warn">如果只有「删除」没有「保留」：Edge 设置 → 隐私、搜索和服务 →
+          关掉「Microsoft Defender SmartScreen」，再下一次。</div>
+
+          <h4>④ 双击没反应 / 说「此文件可能不安全」</h4>
           <ol>
             <li>右键点这个 exe → <em>属性</em></li>
             <li>在「常规」页最下面找 <em>解除锁定</em>，勾选它</li>
             <li>点 <em>确定</em>，再双击</li>
           </ol>
 
-          <h4>④ 360 / 火绒 / 电脑管家 报毒并删了文件</h4>
+          <h4>⑤ 360 / 火绒 / 电脑管家 报毒并删了文件</h4>
           <ol>
             <li>先在杀软的 <em>隔离区 / 恢复区</em> 把文件恢复</li>
             <li>把这个 exe 加入 <em>信任区 / 白名单</em></li>
@@ -220,7 +232,7 @@ details.trouble[open] summary:before{content:"▾"}
           </ol>
           <div class="warn">被误杀是因为它会在本机起一个只给自己用的本地服务，不是病毒；游戏内容是加密存放的。</div>
 
-          <h4>⑤ 提示「没有找到 Microsoft Edge」</h4>
+          <h4>⑥ 提示「没有找到 Microsoft Edge」</h4>
           <div>极速版靠系统 Edge 内核运行。Win10/11 默认自带，如果被卸载过，
           到微软官网装回 Edge，或者直接下载上面的 <em>完整封装版</em>（自带内核，不依赖 Edge）。</div>
 
