@@ -158,10 +158,10 @@ details.trouble[open] summary:before{content:"▾"}
         <b>Windows 极速版</b>
         <span>exe · 8.6 MB · Win10/11 64 位</span>
       </div>
-      <a class="btn win" id="winDl" href="../win/BLACKOUT-SWAT-Light.exe" download="BLACKOUT-SWAT.exe">
+      <button class="btn win" id="winDl" data-local="../win/BLACKOUT-SWAT-Light.exe">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
         <span id="winDlText">下载 Windows 极速版 · 8.6 MB</span>
-      </a>
+      </button>
       <div class="hint" style="margin-top:10px">
         用系统自带 <em>Edge</em> 内核跑，<em>下载 3 秒、启动 1 秒</em>，不用装任何环境；源码<em>加密存放 + 启动令牌一次性作废</em>，翻文件夹看不到、抄地址也没用
       </div>
@@ -394,6 +394,76 @@ details.trouble[open] summary:before{content:"▾"}
     }
   });
 })();
+
+  // ---- Windows 极速版：走 jsDelivr 国内节点（.exe 扩展名被 jsDelivr 拒绝，仓库内改存 .bin）
+  var WIN_COMMIT = '8560f54fbe931b073983b4d6cd1de24a41cf6b0e';
+  var WIN_MIRRORS = [
+    'https://cdn.jsdelivr.net/gh/bko-cn/bko@' + WIN_COMMIT + '/win/swat.bin',
+    'https://gcore.jsdelivr.net/gh/bko-cn/bko@' + WIN_COMMIT + '/win/swat.bin',
+    'https://testingcf.jsdelivr.net/gh/bko-cn/bko@' + WIN_COMMIT + '/win/swat.bin'
+  ];
+  var winBtn = document.getElementById('winDl');
+  var winTxt = document.getElementById('winDlText');
+  var winBusy = false;
+
+  function winSave(blob){
+    var u = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = u; a.download = 'BLACKOUT-SWAT.exe';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 8000);
+  }
+
+  function winFetch(url, onProg){
+    return fetch(url, {cache:'force-cache'}).then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      var total = parseInt(r.headers.get('content-length') || '0', 10);
+      if (!r.body || !r.body.getReader){
+        return r.blob().then(function(b){ onProg(b.size, b.size || total); return b; });
+      }
+      var reader = r.body.getReader(), chunks = [], got = 0;
+      function pump(){
+        return reader.read().then(function(s){
+          if (s.done) return new Blob(chunks, {type:'application/octet-stream'});
+          chunks.push(s.value); got += s.value.length;
+          onProg(got, total);
+          return pump();
+        });
+      }
+      return pump();
+    });
+  }
+
+  function winTry(i){
+    if (i >= WIN_MIRRORS.length){
+      winTxt.textContent = '加速节点都连不上，改走本站直链（慢）…';
+      winBusy = false;
+      window.location.href = winBtn.getAttribute('data-local');
+      return;
+    }
+    winTxt.textContent = '连接加速节点 ' + (i+1) + '/' + WIN_MIRRORS.length + '…';
+    winFetch(WIN_MIRRORS[i], function(got, total){
+      var pct = total ? Math.round(got * 100 / total) : 0;
+      winTxt.textContent = '下载中 ' + pct + '% · ' + (got/1048576).toFixed(1) + (total ? ' / ' + (total/1048576).toFixed(1) + ' MB' : ' MB');
+    }).then(function(blob){
+      winSave(blob);
+      winTxt.textContent = '已开始保存 · 8.6 MB';
+      winBusy = false;
+      setTimeout(function(){ winTxt.textContent = '再下一次 · Windows 极速版 8.6 MB'; }, 4500);
+    }).catch(function(e){
+      console.warn('win mirror fail', WIN_MIRRORS[i], e);
+      winTry(i+1);
+    });
+  }
+
+  if (winBtn){
+    winBtn.addEventListener('click', function(e){
+      e.preventDefault();
+      if (winBusy) return;
+      winBusy = true;
+      winTry(0);
+    });
+  }
 </script>
 </body>
 </html>
