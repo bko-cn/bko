@@ -136,7 +136,7 @@ details.trouble[open] summary:before{content:"▾"}
     </button>
     <div class="bar" id="bar"><i></i></div>
 
-    <a class="btn2" id="play" href="../index.html">在浏览器里直接玩</a>
+    <a class="btn2" id="play" href="index.html">在浏览器里直接玩</a>
 
 
 
@@ -144,7 +144,7 @@ details.trouble[open] summary:before{content:"▾"}
       下载得到一个 <em>.html</em> 文件，双击就能玩，<em>不需要联网</em>
     </div>
     <div class="hint" style="margin-top:6px">
-      下载没反应？<a id="fb" href="../index.html" style="color:#8fc0ea;text-decoration:underline">点这里直接打开游戏</a>
+      下载没反应？<a id="fb" href="index.html" style="color:#8fc0ea;text-decoration:underline">点这里直接打开游戏</a>
     </div>
 
     <div class="steps">
@@ -158,7 +158,7 @@ details.trouble[open] summary:before{content:"▾"}
         <b>Windows 极速版</b>
         <span>exe · 8.6 MB · Win10/11 64 位</span>
       </div>
-      <button class="btn win" id="winDl" data-local="../win/BLACKOUT-SWAT-Light.exe">
+      <button class="btn win" id="winDl" data-local="win/BLACKOUT-SWAT-Light.exe">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
         <span id="winDlText">下载 Windows 极速版 · 8.6 MB</span>
       </button>
@@ -246,7 +246,7 @@ details.trouble[open] summary:before{content:"▾"}
     <div class="foot">BLACKOUT / DUST II</div>
     <div style="margin-top:10px;text-align:center;font-size:10px;line-height:1.8;color:#3c4c5d;">
       © 2026 BLACKOUT SWAT · 保留所有权利 · 未经授权禁止转载、二创、商用及 AI 训练<br>
-      <a href="../terms.html" style="color:#5d7288;text-decoration:underline;">使用条款</a>
+      <a href="terms.html" style="color:#5d7288;text-decoration:underline;">使用条款</a>
     </div>
   </div>
 </div>
@@ -285,10 +285,10 @@ details.trouble[open] summary:before{content:"▾"}
   }
 
   // 快线：jsDelivr 镜像（仓库里存了一份 .txt 副本，jsDelivr 只拦 .html），拿字节流存成 .html
-  var TOTAL = 9212817;
+  var TOTAL = 9218011;
   var MIRRORS = [
-    'https://testingcf.jsdelivr.net/gh/bko-cn/bko@e0dfa9b787d9ebbda5879890be22107b1fd96885/g.txt',
-    'https://gcore.jsdelivr.net/gh/bko-cn/bko@e0dfa9b787d9ebbda5879890be22107b1fd96885/g.txt'
+    'https://testingcf.jsdelivr.net/gh/bko-cn/bko@a335f4ecb636882d5c2c7e76d4985a531c247fcf/g.txt',
+    'https://gcore.jsdelivr.net/gh/bko-cn/bko@a335f4ecb636882d5c2c7e76d4985a531c247fcf/g.txt'
   ];
   var fhBtn = document.getElementById('fastHtml');
   var fhTxt = document.getElementById('fhText');
@@ -326,7 +326,7 @@ details.trouble[open] summary:before{content:"▾"}
             if (x.done) return fhDone(new Blob(chunks, { type: 'text/html' }));
             chunks.push(x.value); got += x.value.length;
             fill.style.width = Math.min(99, got / TOTAL * 100) + '%';
-            fhTxt.textContent = '已获取 ' + (Math.round(got / 1048576 * 10) / 10) + ' / 8.7 MB';
+            fhTxt.textContent = '已获取 ' + (Math.round(got / 1048576 * 10) / 10) + ' / 8.8 MB';
             return pump();
           });
         })();
@@ -385,7 +385,7 @@ details.trouble[open] summary:before{content:"▾"}
             if (x.done){ return finish(new Blob(chunks, { type: 'text/html' })); }
             chunks.push(x.value); got += x.value.length;
             fill.style.width = Math.min(97, got / 9134153 * 100) + '%';
-            txt.textContent = '已获取 ' + (Math.round(got / 1048576 * 10) / 10) + ' / 8.7 MB';
+            txt.textContent = '已获取 ' + (Math.round(got / 1048576 * 10) / 10) + ' / 8.8 MB';
             return pump();
           });
         })();
@@ -408,13 +408,13 @@ details.trouble[open] summary:before{content:"▾"}
 })();
 
   // ---- Windows 极速版：走 jsDelivr 国内节点（.exe 扩展名被 jsDelivr 拒绝，仓库内改存 .bin）
-  var WIN_COMMIT = '8560f54fbe931b073983b4d6cd1de24a41cf6b0e';
+  var WIN_COMMIT = 'a335f4ecb636882d5c2c7e76d4985a531c247fcf';
   var WIN_MIRRORS = [
-    'https://aka.doubaocdn.com/s/JmrYASsG7E',
+    'https://aka.doubaocdn.com/s/RRlf42VZyq',
     'https://cdn.jsdelivr.net/gh/bko-cn/bko@' + WIN_COMMIT + '/win/swat.bin',
     'https://gcore.jsdelivr.net/gh/bko-cn/bko@' + WIN_COMMIT + '/win/swat.bin'
   ];
-  var WIN_SIZE = 8998400;
+  var WIN_SIZE = 8999936;
   var winBtn = document.getElementById('winDl');
   var winTxt = document.getElementById('winDlText');
   var winBusy = false;
