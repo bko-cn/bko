@@ -5781,13 +5781,41 @@ function nadeBlind(P,def){
     el.style.opacity=String(Math.max(0,1-Math.pow(k,.75)));
   },16);
 }
-var nadeSmokeTex=(function(){try{
-  var c=document.createElement("canvas");c.width=c.height=128;
-  var x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);
-  g.addColorStop(0,"rgba(255,255,255,.98)");g.addColorStop(.42,"rgba(255,255,255,.62)");
-  g.addColorStop(.72,"rgba(255,255,255,.2)");g.addColorStop(1,"rgba(255,255,255,0)");
-  x.fillStyle=g;x.beginPath();x.arc(64,64,64,0,6.2832);x.fill();
-  var t=new CanvasTexture(c);t.needsUpdate=!0;return t}catch(e){return null}})();
+/* 程序化 fbm 噪声云图：每张是"一团不规则烟"，不是圆点 */
+var N_TEX=(function(){
+  function mk(seed){
+    try{
+      var N=128,c=document.createElement("canvas");c.width=c.height=N;
+      var x=c.getContext("2d"),img=x.createImageData(N,N),d=img.data;
+      var perm=new Float32Array(1024),p2;
+      for(p2=0;p2<1024;p2++){var h=Math.sin(p2*12.9898+seed*78.233)*43758.5453;perm[p2]=h-Math.floor(h);}
+      function nz(fx,fy){
+        var i=fx|0,j=fy|0,tx=fx-i,ty=fy-j;
+        var u=tx*tx*(3-2*tx),v=ty*ty*(3-2*ty);
+        var a1=perm[(i*17+j*31)&1023],b1=perm[((i+1)*17+j*31)&1023],
+            c1=perm[(i*17+(j+1)*31)&1023],d1=perm[((i+1)*17+(j+1)*31)&1023];
+        return a1*(1-u)*(1-v)+b1*u*(1-v)+c1*(1-u)*v+d1*u*v;
+      }
+      var y,xx,o,f,amp,fq,dx,dy,r,msk,v2,o2;
+      for(y=0;y<N;y++)for(xx=0;xx<N;xx++){
+        f=0;amp=.55;fq=3.2;
+        for(o=0;o<4;o++){f+=amp*nz(xx/N*fq,y/N*fq);amp*=.5;fq*=2.15;}
+        dx=(xx/N-.5)*2;dy=(y/N-.5)*2;r=Math.sqrt(dx*dx+dy*dy);
+        msk=1-r;if(msk<0)msk=0;msk=msk*msk*(3-2*msk);msk*=msk;
+        v2=(f-.30)*1.85;if(v2<0)v2=0;if(v2>1)v2=1;v2*=msk;
+        o2=(y*N+xx)*4;
+        d[o2]=255;d[o2+1]=255;d[o2+2]=255;d[o2+3]=v2*255;
+      }
+      x.putImageData(img,0,0);
+      var t=new CanvasTexture(c);t.needsUpdate=!0;return t;
+    }catch(e){return null}
+  }
+  var arr=[mk(1.7),mk(9.3),mk(21.5),mk(44.1)];
+  var ok=[];
+  for(var i=0;i<arr.length;i++)if(arr[i])ok.push(arr[i]);
+  return ok.length?ok:null;
+})();
+var nadeSmokeTex=N_TEX?N_TEX[0]:null;
 function nadePuffAt(P,life,color,size){
   var sp=!!nadeSmokeTex;
   var m=sp?new Sprite(new SpriteMaterial({map:nadeSmokeTex,color:color,transparent:!0,opacity:.95,depthWrite:!1})):new Mesh(nadePuff,new MeshBasicMaterial({color:color,transparent:!0,opacity:.95,depthWrite:!1,side:2}));
@@ -5797,16 +5825,31 @@ function nadePuffAt(P,life,color,size){
   nadeFx.push({m:m,t:0,life:life,size:size,sp:sp});
 }
 function nadeSmokeAt(P,def){
-  var sp=!!nadeSmokeTex;
-  for(var i=0;i<62;i++){
-    var g=sp?new Sprite(new SpriteMaterial({map:nadeSmokeTex,color:13686492,transparent:!0,opacity:0,depthWrite:!1}))
-            :new Mesh(nadePuff,new MeshBasicMaterial({color:13686492,transparent:!0,opacity:0,depthWrite:!1,side:2}));
-    var a=Math.random()*6.283,b=Math.random()*3.14,r=Math.pow(Math.random(),.62)*2.6;
-    g.position.set(P.x+Math.cos(a)*Math.sin(b)*r,P.y+.55+Math.cos(b)*r*.62,P.z+Math.sin(a)*Math.sin(b)*r);
-    var sc=1.15+Math.random()*1.75;
-    if(sp)g.scale.set(sc*.8,sc*.8,1);else g.scale.setScalar(sc*.4);
+  var sp=!!nadeSmokeTex, N=152, i, RAD=2.62;
+  for(i=0;i<N;i++){
+    var tex=(N_TEX&&N_TEX.length)?N_TEX[(Math.random()*N_TEX.length)|0]:nadeSmokeTex;
+    var u=Math.random(), zz=1-2*u, phi=Math.random()*6.283, rr=Math.sqrt(Math.max(0,1-zz*zz));
+    var rad=Math.pow(Math.random(),.48)*RAD;
+    var px=Math.cos(phi)*rr*rad, pz=Math.sin(phi)*rr*rad, py=zz*rad*.70;
+    var dn=Math.sqrt(px*px+py*py+pz*pz)/RAD; if(dn>1)dn=1;
+    var hk=Math.max(0,Math.min(1,(py/RAD)*.5+.5));
+    var dk=Math.random()<.30;
+    var cw=dk?Math.round(78+Math.random()*24):Math.round(118+hk*38);
+    var col=(cw<<16)|(cw<<8)|Math.min(255,cw+7);
+    var g;
+    if(sp){
+      g=new Sprite(new SpriteMaterial({map:tex,color:col,transparent:!0,opacity:0,depthWrite:!1,rotation:Math.random()*6.283}));
+    }else{
+      g=new Mesh(nadePuff,new MeshBasicMaterial({color:col,transparent:!0,opacity:0,depthWrite:!1,side:2}));
+    }
+    g.position.set(P.x+px, P.y+.62+py, P.z+pz);
+    var sc=(2.35-dn*.40)+Math.random()*1.20;
+    var baseOp=(.90-dn*.18)*(.90+Math.random()*.10);
+    if(baseOp<.12)baseOp=.12;
+    g.scale.set(sc,sc,1);
     scene.add(g);
-    nadeSmokes.push({m:g,t:0,dur:def.dur+(Math.random()*3.5-1.75),max:sc*3.0,sp:sp});
+    nadeSmokes.push({m:g,t:0,op:baseOp,spin:(Math.random()-.5)*.34,rise:.05+Math.random()*.11,
+      dur:def.dur+(Math.random()*3.5-1.75),max:sc*2.3,sp:sp});
   }
 }
 function nadeFxUpdate(dt){
@@ -5818,9 +5861,12 @@ function nadeFxUpdate(dt){
   }
   for(var j=nadeSmokes.length-1;j>=0;j--){
     var s=nadeSmokes[j];s.t+=dt;var kk=s.t/s.dur;
-    var op=kk<.1?kk/.1:(kk>.86?(1-kk)/.14:1);
-    s.m.material.opacity=Math.max(0,.52*op);
-    var vv=s.max*(.34+.66*Math.min(1,s.t/1.2));s.sp?s.m.scale.set(vv,vv,1):s.m.scale.setScalar(vv);
+    var op=kk<.09?(kk/.09):(kk>.85?Math.max(0,(1-kk)/.15):1);
+    s.m.material.opacity=Math.max(0,(s.op||.55)*op);
+    if(s.spin)s.m.material.rotation+=s.spin*dt;
+    if(s.rise)s.m.position.y+=s.rise*dt;
+    var grow=Math.min(1,s.t/1.05), ease=1-Math.pow(1-grow,2.4);
+    var vv=s.max*(.30+.70*ease);s.sp?s.m.scale.set(vv,vv,1):s.m.scale.setScalar(vv);
     if(s.t>=s.dur){scene.remove(s.m);try{s.m.material.dispose()}catch(e){}nadeSmokes.splice(j,1)}
   }
 }
