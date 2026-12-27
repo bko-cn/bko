@@ -6459,5 +6459,87 @@ setTimeout(function () {
 }catch(e){}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",probe);else probe();})();
 </script>
-</body>
+<style id="bkoAuthCSS">
+#bkoAuth{position:fixed;inset:0;z-index:2147482000;background:radial-gradient(circle at 50% 40%,#0b1626,#04070c 70%);display:flex;align-items:center;justify-content:center;font-family:system-ui,"Microsoft YaHei",sans-serif}
+#bkoAuth .bx{width:330px;background:#0d1523;border:1px solid #1d3a55;border-radius:16px;padding:22px 20px;box-shadow:0 20px 60px #000a}
+#bkoAuth h2{margin:0 0 4px;color:#8fd8ff;font-size:17px;letter-spacing:3px}
+#bkoAuth .sub{color:#5b7899;font-size:11px;margin-bottom:16px}
+#bkoAuth input{width:100%;box-sizing:border-box;margin-bottom:10px;padding:11px 12px;border-radius:9px;border:1px solid #22405f;background:#080e18;color:#dff0ff;font-size:14px;outline:none}
+#bkoAuth input:focus{border-color:#3d7fb8}
+#bkoAuth .row{display:flex;gap:8px}
+#bkoAuth button{flex:1;padding:11px 0;border-radius:9px;border:1px solid #2a6ea3;background:linear-gradient(#1d5f8f,#164a70);color:#eaf6ff;font-size:13px;font-weight:600;cursor:pointer}
+#bkoAuth button.ghost{background:#0b1422;border-color:#24405c;color:#8fa8c0}
+#bkoAuth .msg{min-height:16px;margin-top:10px;font-size:12px;color:#ff8080}
+#bkoAuth .msg.ok{color:#7fe0a0}
+#bkoMe{position:fixed;right:12px;top:12px;z-index:2147481000;padding:6px 10px;border-radius:8px;background:#0b1422cc;border:1px solid #1d3a55;color:#9fd0f0;font-size:12px;cursor:pointer;font-family:system-ui,sans-serif;display:none}
+#bkoMe b{color:#8fd8ff}
+#bkoTeam{position:fixed;right:12px;top:46px;z-index:2147481000;width:240px;background:#0b1422f2;border:1px solid #1d3a55;border-radius:12px;padding:12px;color:#cfe6f8;font-size:12px;display:none;font-family:system-ui,sans-serif}
+#bkoTeam input{width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;border-radius:7px;border:1px solid #22405f;background:#080e18;color:#dff0ff;font-size:12px}
+#bkoTeam button{width:100%;padding:8px;border-radius:7px;border:1px solid #2a6ea3;background:#164a70;color:#eaf6ff;cursor:pointer;font-size:12px}
+#bkoTeam .tg{color:#5b7899;margin:2px 0 8px}
+</style><div id="bkoAuth"><div class="bx">
+<h2>BLACKOUT 账号</h2>
+<div class="sub">账号只保存在本机浏览器</div>
+<input id="bkoU" placeholder="用户名" autocomplete="off" maxlength="16">
+<input id="bkoP" type="password" placeholder="密码" maxlength="32">
+<div class="row"><button id="bkoLogin">登录</button><button id="bkoReg" class="ghost">注册</button></div>
+<div class="row" style="margin-top:8px"><button id="bkoGuest" class="ghost">游客进入</button></div>
+<div class="msg" id="bkoMsg"></div>
+</div></div>
+<div id="bkoMe"></div>
+<div id="bkoTeam">
+<div style="font-weight:700;color:#8fd8ff;margin-bottom:6px">战队</div>
+<div id="bkoTeamNow" class="tg">未加入战队</div>
+<input id="bkoTN" placeholder="战队名" maxlength="10">
+<input id="bkoTT" placeholder="战队标签 2-4 字" maxlength="4">
+<button id="bkoTeamMake">创建 / 加入战队</button>
+<div id="bkoTM" style="margin-top:8px;color:#7fe0a0"></div>
+</div><script>/*BKOACCT*/(function(){
+var K="bko_acct_v1",TK="bko_team_v1";
+function load(){try{return JSON.parse(localStorage.getItem(K)||"{}")}catch(e){return{}}}
+function save(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
+function teamLoad(){try{return JSON.parse(localStorage.getItem(TK)||"null")}catch(e){return null}}
+function teamSave(o){try{localStorage.setItem(TK,JSON.stringify(o))}catch(e){}}
+var auth=document.getElementById("bkoAuth"),msg=document.getElementById("bkoMsg"),me=document.getElementById("bkoMe"),tp=document.getElementById("bkoTeam");
+function say(t,ok){msg.textContent=t;msg.className=ok?"msg ok":"msg"}
+function paint(){
+ var d=load();var u=d.cur;var t=teamLoad();
+ if(u){me.style.display="block";me.innerHTML=(t&&t.tag?"["+t.tag+"] ":"")+"<b>"+u+"</b>";
+  document.getElementById("bkoTeamNow").textContent=t?("战队 "+t.name+" ["+t.tag+"]"):"未加入战队";
+ }else{me.style.display="none"}
+}
+function enter(u){var d=load();d.cur=u;save(d);auth.style.display="none";paint();try{window.__bkoUser=u}catch(e){}}
+document.getElementById("bkoReg").onclick=function(){
+ var U=document.getElementById("bkoU").value.trim(),P2=document.getElementById("bkoP").value;
+ if(U.length<2)return say("用户名至少 2 个字");
+ if(P2.length<4)return say("密码至少 4 位");
+ var d=load();d.users=d.users||{};
+ if(d.users[U])return say("该用户名已被注册");
+ d.users[U]={p:hash(P2),t:Date.now()};save(d);say("注册成功，已登录",1);enter(U);
+};
+document.getElementById("bkoLogin").onclick=function(){
+ var U=document.getElementById("bkoU").value.trim(),P2=document.getElementById("bkoP").value;
+ var d=load();d.users=d.users||{};
+ if(!d.users[U])return say("没有这个用户名，先注册");
+ if(d.users[U].p!==hash(P2))return say("密码不对");
+ say("登录成功",1);enter(U);
+};
+document.getElementById("bkoGuest").onclick=function(){enter("游客");};
+me.onclick=function(){tp.style.display=tp.style.display==="block"?"none":"block"};
+document.getElementById("bkoTeamMake").onclick=function(){
+ var d=load();if(!d.cur)return;
+ var n=document.getElementById("bkoTN").value.trim(),g=document.getElementById("bkoTT").value.trim();
+ if(n.length<2)return document.getElementById("bkoTM").textContent="战队名至少 2 个字";
+ if(g.length<2)return document.getElementById("bkoTM").textContent="标签至少 2 字";
+ var t=teamLoad();
+ if(t&&t.name&&t.name!==n)return document.getElementById("bkoTM").textContent="本机已属于 "+t.name+"，不能改";
+ t=t||{name:n,tag:g,members:[]};
+ t.name=n;t.tag=g;t.members=t.members||[];
+ if(t.members.indexOf(d.cur)<0)t.members.push(d.cur);
+ teamSave(t);document.getElementById("bkoTM").textContent="已加入 "+n+" ["+g+"]";
+ paint();
+};
+paint();
+})();</script></body>
 </html>
