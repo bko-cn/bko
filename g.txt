@@ -5946,10 +5946,10 @@ function botTick(dt){
     var dist=Math.sqrt(dx*dx+dz*dz)||.001;
     var eye=new Vector3(p.pos[0],p.pos[1]+1.55,p.pos[2]);
     var tgt=new Vector3(player.pos.x,player.pos.y+1.25,player.pos.z);
-    var canSee=(dist<28&&nadeLOS(eye,tgt));
+    var canSee=(dist<26&&nadeLOS(eye,tgt));
     var faceYaw=Math.atan2(-dx,-dz);
     var gx=p.pos[0],gz=p.pos[2],moveTo=!1;
-    if(canSee&&dist<21)moveTo=!1;
+    if(canSee&&dist<18)moveTo=!1;
     if(spikeOn){
       if(SPIKE.phase==="live"){
         if(SPIKE.carrier===b.id){gx=site.x+(i-1)*1.7;gz=site.z+((i%2)?1.7:-1.7);moveTo=!0}
@@ -6027,6 +6027,9 @@ function botTick(dt){
         if(b.defP>=SPIKE_CFG.defuse){b.defP=0;try{spikeEndRound("red","爆能器已拆除")}catch(e){}}
       }else b.defP=0;
     }
+    var _ny=p.pos[1]-9*dt;
+    if(_ny<=0)p.pos[1]=0;
+    else if(!blocked(p.pos[0],_ny,p.pos[2],PLAYER_R,PLAYER_H))p.pos[1]=_ny;
     b.flash=Math.max(0,(b.flash||0)-dt);b.cd-=dt;
     if(b.ammo==null)b.ammo=30;
     b.moving=!1;
@@ -6042,25 +6045,25 @@ function botTick(dt){
         var px2=-dz/dist*b.sd*2.4*dt,pz2=dx/dist*b.sd*2.4*dt;
         if(!blocked(p.pos[0]+px2,p.pos[1],p.pos[2]+pz2,PLAYER_R,PLAYER_H)){p.pos[0]+=px2;p.pos[2]+=pz2;b.moving=!0}
       }
-      if(b.react==null)b.react=.16+Math.random()*.18;
+      if(b.react==null)b.react=.26+Math.random()*.26;
       if(b.seeT>=b.react&&b.cd<=0){
-        if(b.ammo<=0){b.ammo=30;b.cd=1.75;b.burstLeft=3}
+        if(b.ammo<=0){b.ammo=30;b.cd=2.2;b.burstLeft=3}
         else{
           if(b.burstLeft==null)b.burstLeft=3;
           b.ammo--;b.burstLeft--;b.flash=.09;
-          var aBase=Math.max(.10,1-dist/34);
+          var aBase=Math.max(.07,1-dist/30)*.95;
           if(b.moving)aBase*=.40;
           if(b.burstLeft<2)aBase*=.85;
           if(b.hold>0)aBase*=1.12;
           if(Math.random()<Math.min(.95,aBase)){
-            var bd=20+Math.round(Math.random()*8),bhs=0;
-            if(Math.random()<.10){bd=Math.round(bd*1.5);bhs=1}
+            var bd=16+Math.round(Math.random()*7),bhs=0;
+            if(Math.random()<.07){bd=Math.round(bd*1.5);bhs=1}
             damageLocal(Math.min(48,bd),b.id,{w:"vk9",hs:bhs});
             try{showDamageDirection(tgt)}catch(e){}
           }
           try{playShot()}catch(e){}
-          if(b.burstLeft<=0){b.burstLeft=3;b.cd=.34+Math.random()*.26}
-          else b.cd=.085+Math.random()*.03;
+          if(b.burstLeft<=0){b.burstLeft=3;b.cd=.42+Math.random()*.32}
+          else b.cd=.10+Math.random()*.04;
         }
       }
     }else{b.seeT=0;b.burstLeft=3;b.react=null}
