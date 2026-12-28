@@ -285,10 +285,10 @@ details.trouble[open] summary:before{content:"▾"}
   }
 
   // 快线：jsDelivr 镜像（仓库里存了一份 .txt 副本，jsDelivr 只拦 .html），拿字节流存成 .html
-  var TOTAL = 9234104;
+  var TOTAL = 9238515;
   var MIRRORS = [
-    'https://testingcf.jsdelivr.net/gh/bko-cn/bko@988e34dda4e358da64848cba73b333a0f05ef6fa/g.txt',
-    'https://gcore.jsdelivr.net/gh/bko-cn/bko@988e34dda4e358da64848cba73b333a0f05ef6fa/g.txt'
+    'https://testingcf.jsdelivr.net/gh/bko-cn/bko@b28d0605021f48d8724da8b6195ee4e43b05394f/g.txt',
+    'https://gcore.jsdelivr.net/gh/bko-cn/bko@b28d0605021f48d8724da8b6195ee4e43b05394f/g.txt'
   ];
   var fhBtn = document.getElementById('fastHtml');
   var fhTxt = document.getElementById('fhText');
@@ -408,13 +408,13 @@ details.trouble[open] summary:before{content:"▾"}
 })();
 
   // ---- Windows 极速版：走 jsDelivr 国内节点（.exe 扩展名被 jsDelivr 拒绝，仓库内改存 .bin）
-  var WIN_COMMIT = '988e34dda4e358da64848cba73b333a0f05ef6fa';
+  var WIN_COMMIT = 'b28d0605021f48d8724da8b6195ee4e43b05394f';
   var WIN_MIRRORS = [
-    'https://aka.doubaocdn.com/s/bpx8NnT480',
+    'https://aka.doubaocdn.com/s/uUGam9ZUAo',
     'https://cdn.jsdelivr.net/gh/bko-cn/bko@' + WIN_COMMIT + '/win/swat.bin',
     'https://gcore.jsdelivr.net/gh/bko-cn/bko@' + WIN_COMMIT + '/win/swat.bin'
   ];
-  var WIN_SIZE = 9006080;
+  var WIN_SIZE = 9007616;
   var winBtn = document.getElementById('winDl');
   var winTxt = document.getElementById('winDlText');
   var winBusy = false;
